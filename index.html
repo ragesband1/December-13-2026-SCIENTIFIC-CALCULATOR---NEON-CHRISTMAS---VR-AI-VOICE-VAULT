@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="tl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>SCIENTIFIC CALCULATOR - NEON CHRISTMAS - VR + AI VOICE + VAULT</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#000;color:#fff;padding:12px;overflow-x:hidden}
+.neonBtn{background:#111;border:2px solid #00ffff;color:#fff;padding:14px 0;border-radius:15px;font-size:16px;font-weight:bold;cursor:pointer;transition:all .15s;box-shadow:0 0 8px #00ffff33}
+.neonBtn:hover{box-shadow:0 0 25px #00ffff,0 0 45px #ff00ff;transform:scale(1.08);border-color:#ff00ff;background:#222}
+.neonBtn:active{transform:scale(0.95);box-shadow:0 0 35px #00ff00,0 0 60px #ffff00}
+.num{background:#111;border-color:#00ff00;box-shadow:0 0 8px #00ff0033}
+.num:hover{box-shadow:0 0 25px #00ff00,0 0 45px #ffff00}
+.op{background:#1a0033;border-color:#ff00ff;box-shadow:0 0 8px #ff00ff33}
+.eq{background:#003300;border-color:#ffff00;box-shadow:0 0 12px #ffff00;color:#ffff00;font-size:20px}
+.clear{background:#330000;border-color:#ff0000;box-shadow:0 0 8px #ff000033}
+#display{background:#000;border:3px solid gold;border-radius:15px;padding:14px;text-align:right;font-size:32px;min-height:70px;word-break:break-all;box-shadow:0 0 20px gold}
+#historyMini{font-size:12px;color:#aaa;text-align:right;min-height:18px}
+button{border-radius:50px}
+.pill{padding:8px 14px;font-weight:bold;border:none;cursor:pointer}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:gold;color:#000;padding:10px 16px;border-radius:50px;font-weight:bold;display:none;z-index:9999}
+#dialogOverlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center;z-index:9998;padding:16px}
+.emojiTrail{position:fixed;pointer-events:none;z-index:9997;font-size:22px}
+#fireworksCanvas{position:fixed;inset:0;pointer-events:none;z-index:9996}
+select,input{padding:10px;border-radius:12px;border:2px solid gold;background:#111;color:#fff;width:100%}
+</style></head>
+<body>
+<canvas id="fireworksCanvas"></canvas>
+<h1 class="text-center" style="color:gold;font-size:28px">🎄 <span style="color:#00ff00">SCIENTIFIC CALCULATOR</span> 🎄<br><small>NEON GLOW UP + VR + AI VOICE ASIAN MALE FEMALE + CHRISTMAS MUSIC + VAULT PERMANENT</small></h1>
+<p class="text-center" style="font-size:12px">Realtime: <b id="clock"></b> | Admin: <b>YOU ONLY</b> | Status: <b id="statusText">READY</b></p>
+
+<div class="flex flex-wrap justify-center gap-2 my-2">
+<button class="pill" style="background:#00ff00" onclick="speakAI('Scientific calculator ready! Neon Christmas!')">🗣️ AI VOICE</button>
+<button class="pill" style="background:gold" onclick="enterVR()">🥽 VR UI</button>
+<button class="pill" style="background:#00aaff;color:#fff" onclick="playSound(900)">🔊 SOUND</button>
+<button class="pill" style="background:#ff69b4" onclick="toggleChristmasMusic()">🎵 CHRISTMAS MUSIC ON / OFF</button>
+<button class="pill" style="background:#ff0000;color:#fff" onclick="toggleCalcMusic()">🎹 CALC MUSIC ON / OFF</button>
+<button class="pill" style="background:#fff" onclick="launchFireworks()">🎆 FIREWORKS</button>
+<button class="pill" style="background:#00ffff" onclick="downloadFile()">⬇️ DOWNLOAD</button>
+</div>
+
+<!-- AI VOICE SETTINGS -->
+<div class="max-w-[1000px] mx-auto grid md:grid-cols-3 gap-2 mb-3">
+<div class="p-3 rounded-xl" style="background:#111;border:2px solid gold"><label style="font-size:12px">AI VOICE - ASIAN MIXED MALE FEMALE - PILI KA:</label>
+<select id="voiceSelect"><option value="female-asian">👩 Female - Asian - Tagalog</option><option value="male-asian">👨 Male - Asian - Tagalog</option><option value="female-english">👩 Female - English Asian</option><option value="male-english">👨 Male - English Asian</option><option value="female-japanese">👩 Female - Japanese Accent</option><option value="male-korean">👨 Male - Korean Accent</option></select>
+<label style="font-size:12px">Bilis ng boses:</label><input type="range" id="voiceRate" min="0.5" max="1.8" step="0.1" value="1.0">
+<label style="font-size:12px">Lakas ng boses:</label><input type="range" id="voiceVol" min="0" max="1" step="0.1" value="1">
+</div>
+<div class="p-3 rounded-xl" style="background:#111;border:2px solid gold"><label style="font-size:12px">Password mo (Admin only, hidden):</label><input type="password" id="adminPass" placeholder="codegeas - hidden - ikaw lang nakakaalam">
+<button class="pill w-full mt-2" style="background:gold" onclick="toast('Password hidden! Ikaw lang nakakaalam!')">🔒 HIDE PASSWORD</button>
+<p style="font-size:11px">Pag tama password, masasave sa Saved History. Pag mali, hindi masasave. Pag gusto mo i-delete, kailangan tama password, mapupunta sa Delete History permanently.</p></div>
+<div class="p-3 rounded-xl" style="background:#111;border:2px solid gold"><label style="font-size:12px">Christmas Music + Calc Music:</label>
+<select id="christmasSong"><option value="jingle">🎄 Jingle Bells - Looping</option><option value="silent">🎄 Silent Night - Looping</option><option value="santa">🎅 Santa Claus Is Coming - Looping</option></select>
+<button class="pill w-full mt-2" style="background:#ff0000;color:#fff" onclick="playChristmasSong()">▶️ PLAY CHRISTMAS SONG</button>
+<button class="pill w-full mt-2" style="background:#00ff00" onclick="speakAnswer()">🗣️ SALITAIN SAGOT KO!</button></div>
+</div>
+
+<!-- CALCULATOR -->
+<div class="max-w-[500px] mx-auto p-3 rounded-2xl" style="background:#111;border:3px solid gold;box-shadow:0 0 30px gold">
+<div id="historyMini">History: Wala pa</div>
+<div id="display">0</div>
+<p style="font-size:12px;text-align:center">Sagot: <b id="answerText" style="color:#00ff00">0</b> | <span id="speakStatus">AI Voice: Ready</span></p>
+<div class="grid grid-cols-5 gap-2 mt-2">
+<!-- Row 1 Scientific -->
+<button class="neonBtn op" onclick="pressSci('sin(')">sin</button>
+<button class="neonBtn op" onclick="pressSci('cos(')">cos</button>
+<button class="neonBtn op" onclick="pressSci('tan(')">tan</button>
+<button class="neonBtn op" onclick="pressSci('log(')">log</button>
+<button class="neonBtn op" onclick="pressSci('ln(')">ln</button>
+<!-- Row 2 -->
+<button class="neonBtn op" onclick="pressSci('√(')">√</button>
+<button class="neonBtn op" onclick="pressSci('^')">^</button>
+<button class="neonBtn op" onclick="pressSci('π')">π</button>
+<button class="neonBtn op" onclick="pressSci('e')">e</button>
+<button class="neonBtn op" onclick="pressSci('!')">!</button>
+<!-- Row 3 -->
+<button class="neonBtn op" onclick="pressSci('(')">(</button>
+<button class="neonBtn op" onclick="pressSci(')')">)</button>
+<button class="neonBtn op" onclick="pressSci('%')">%</button>
+<button class="neonBtn clear" onclick="pressClear()">C</button>
+<button class="neonBtn clear" onclick="pressBack()">⌫</button>
+<!-- Numbers -->
+<button class="neonBtn num" onclick="pressNum('7')">7</button>
+<button class="neonBtn num" onclick="pressNum('8')">8</button>
+<button class="neonBtn num" onclick="pressNum('9')">9</button>
+<button class="neonBtn op" onclick="pressNum('/')">÷</button>
+<button class="neonBtn op" onclick="pressSci('1/x')">1/x</button>
+<button class="neonBtn num" onclick="pressNum('4')">4</button>
+<button class="neonBtn num" onclick="pressNum('5')">5</button>
+<button class="neonBtn num" onclick="pressNum('6')">6</button>
+<button class="neonBtn op" onclick="pressNum('*')">×</button>
+<button class="neonBtn op" onclick="pressSci('x²')">x²</button>
+<button class="neonBtn num" onclick="pressNum('1')">1</button>
+<button class="neonBtn num" onclick="pressNum('2')">2</button>
+<button class="neonBtn num" onclick="pressNum('3')">3</button>
+<button class="neonBtn op" onclick="pressNum('-')">-</button>
+<button class="neonBtn op" onclick="pressSci('±')">±</button>
+<button class="neonBtn num" onclick="pressNum('0')">0</button>
+<button class="neonBtn num" onclick="pressNum('00')">00</button>
+<button class="neonBtn num" onclick="pressNum('.')">.</button>
+<button class="neonBtn op" onclick="pressNum('+')">+</button>
+<button class="neonBtn eq" onclick="pressEqual()">=</button>
+</div>
+<div class="flex flex-wrap gap-2 mt-3 justify-center">
+<button class="pill" style="background:#00ff00" onclick="saveCurrent()">💾 SAVE ANSWER</button>
+<button class="pill" style="background:gold" onclick="copyAnswer()">📋 COPY ANSWER</button>
+<button class="pill" style="background:#00aaff;color:#fff" onclick="openDialog('Calculator','🧮','Neon Glow: Pag hover mo, mag-glow. Pag click mo, may sound effects na lusis kaagad. Pag pinindot mo number o kahit anong values, tutunog Christmas music + Calc music. Pag may sagot na sa = , sasalita AI Voice. Pag tama password, masasave sa Saved History. Pag mali, hindi masasave. Pag delete, kailangan tama password, mapupunta sa Delete History permanently, never removed.')">❓ HELP - DIALOG</button>
+</div>
+</div>
+
+<!-- VAULT -->
+<div class="max-w-[1000px] mx-auto grid md:grid-cols-2 gap-3 mt-3">
+<div class="p-3 rounded-xl" style="background:#111;border:2px solid #00ff00"><h3 style="color:#00ff00">✅ SAVED HISTORY - PERMANENT, NEVER REMOVED</h3><p style="font-size:11px">Kahit mag-close ka, mag-refresh ka, offline ka, andun pa rin. Kahit i-delete mo pa ng paulit-ulit, yung Delete History andun pa rin forever.</p><div id="savedList" style="max-height:160px;overflow-y:auto;background:#000;padding:8px;border-radius:10px;font-size:12px">Walang laman pa.</div></div>
+<div class="p-3 rounded-xl" style="background:#111;border:2px solid #ff0000"><h3 style="color:#ff0000">🗑️ DELETE HISTORY - PERMANENT, FOREVER</h3><p style="font-size:11px">Once done final answers, pag dinelete mo ng tama password, mapupunta dito, with realtime stamp, never removed. Kahit click mo ulit close, refresh, offline, andun pa rin.</p><div id="deleteList" style="max-height:160px;overflow-y:auto;background:#000;padding:8px;border-radius:10px;font-size:12px">Walang laman pa.</div><div class="flex gap-2 mt-2"><button class="pill" style="background:#ff0000;color:#fff" onclick="requestDeleteLast()">🗑️ DELETE LAST - NEED PASSWORD</button><button class="pill" style="background:gold" onclick="requestRetrieveLast()">🔁 RETRIEVE LAST</button></div></div>
+</div>
+
+<!-- DIALOG -->
+<div id="dialogOverlay" onclick="if(event.target===this) closeDialog()">
+<div style="background:#111;border:3px solid gold;border-radius:20px;padding:18px;max-width:480px;width:100%;text-align:center;position:relative">
+<button style="position:absolute;top:8px;right:10px;background:red;color:#fff;border:none;width:32px;height:32px;border-radius:50%" onclick="closeDialog()">X</button>
+<div id="dialogEmoji" style="font-size:50px">🧮</div><h3 id="dialogTitle" style="color:gold">Title</h3><p id="dialogText" style="font-size:13px;text-align:left"></p><button class="pill" style="background:#00ff00" onclick="closeDialog()">✅ OK</button><p style="font-size:11px">Click mo sa labas, mawawala kaagad!</p>
+</div>
+</div>
+<div id="toast"></div>
+<audio id="christmasMusic" loop><source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3"></audio>
+<audio id="calcMusic" loop><source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"></audio>
+
+<script>
+let STORED_HASH=""; async function hashPass(p){let e=new TextEncoder().encode(p);let b=await crypto.subtle.digest('SHA-256',e);return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
+(async()=>{STORED_HASH=await hashPass("codegeas");})();
+let synth=window.speechSynthesis;
+function getVoiceSettings(){
+let sel=document.getElementById('voiceSelect').value;
+let lang='fil-PH', name='Asian';
+if(sel.includes('english')) lang='en-PH';
+if(sel.includes('japanese')) lang='ja-JP';
+if(sel.includes('korean')) lang='ko-KR';
+return {lang:lang,sel:sel};
+}
+function speakAI(t){
+synth.cancel();
+let u=new SpeechSynthesisUtterance(t);
+let s=getVoiceSettings();u.lang=s.lang;u.rate=parseFloat(document.getElementById('voiceRate').value);u.volume=parseFloat(document.getElementById('voiceVol').value);
+let voices=synth.getVoices();
+if(s.sel.includes('female')){let f=voices.find(v=>v.name.toLowerCase().includes('female')||v.name.toLowerCase().includes('zira')||v.name.toLowerCase().includes('samantha'));if(f) u.voice=f;}
+else{let m=voices.find(v=>v.name.toLowerCase().includes('male')||v.name.toLowerCase().includes('david')||v.name.toLowerCase().includes('daniel'));if(m) u.voice=m;}
+document.getElementById('speakStatus').innerText="AI Voice: Nagsasalita... "+s.sel;
+u.onend=()=>{document.getElementById('speakStatus').innerText="AI Voice: Ready";};
+synth.speak(u);
+}
+function playSound(f){
+try{let ctx=new (window.AudioContext||window.webkitAudioContext)();let o=ctx.createOscillator();let g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.setValueAtTime(f,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(f*1.5,ctx.currentTime+0.1);o.start();g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.25);o.stop(ctx.currentTime+0.25);}catch(e){}
+}
+function playCalcMusicNote(){let m=document.getElementById('calcMusic');if(m.paused){m.volume=0.2;m.play().catch(()=>{});setTimeout(()=>{m.pause();},800);}}
+function toast(t){let el=document.getElementById('toast');el.innerText=t;el.style.display='block';setTimeout(()=>el.style.display='none',2500);}
+function updateClock(){document.getElementById('clock').innerText=new Date().toLocaleString('en-PH',{timeZone:'Asia/Manila'});}
+setInterval(updateClock,1000);updateClock();
+function enterVR(){document.body.style.transform='perspective(800px) rotateY(8deg)';speakAI('VR mode on! Neon calculator!');toast("🥽 VR UI ON!");}
+function toggleChristmasMusic(){let m=document.getElementById('christmasMusic');if(m.paused){m.volume=0.3;m.play();toast("🎵 Christmas Music ON!");}else{m.pause();toast("🎵 Christmas Music OFF!");}}
+function toggleCalcMusic(){let m=document.getElementById('calcMusic');if(m.paused){m.volume=0.25;m.play();toast("🎹 Calc Music ON!");}else{m.pause();toast("🎹 Calc Music OFF!");}}
+function playChristmasSong(){let m=document.getElementById('christmasMusic');m.volume=0.35;m.play();speakAI("Christmas song playing! Merry Christmas!");toast("🎄 Christmas Song Playing!");}
+function downloadFile(){let html=document.documentElement.outerHTML;let blob=new Blob([html],{type:'text/html'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='scientific-calculator.html';a.click();toast("Downloaded!");}
+function launchFireworks(){playSound(1400);toast("🎆 Fireworks!");speakAI("Fireworks!");for(let i=0;i<3;i++){setTimeout(()=>{let el=document.createElement('div');el.innerText='🎆🎄✨';el.style.position='fixed';el.style.left=Math.random()*80+'%';el.style.top=Math.random()*50+'%';el.style.fontSize='30px';el.style.zIndex='9999';document.body.appendChild(el);setTimeout(()=>el.remove(),1000);},i*200);}}
+function openDialog(title,emoji,text){document.getElementById('dialogEmoji').innerText=emoji;document.getElementById('dialogTitle').innerText=title;document.getElementById('dialogText').innerText=text;document.getElementById('dialogOverlay').style.display='flex';}
+function closeDialog(){document.getElementById('dialogOverlay').style.display='none';}
+
+// CALCULATOR LOGIC
+let expr="";let lastAnswer=0;
+function updateDisplay(){document.getElementById('display').innerText=expr||"0";document.getElementById('answerText').innerText=lastAnswer;}
+function playPressSound(){playSound(700+Math.random()*400);playCalcMusicNote();let cm=document.getElementById('christmasMusic');if(cm.paused){cm.volume=0.15;cm.play().catch(()=>{});setTimeout(()=>cm.pause(),600);}}
+function pressNum(v){
+playPressSound();
+if(expr==="0") expr="";
+expr+=v;updateDisplay();
+speakAI(v==="."?"point":v==="/"?"divided by":v==="*"?"times":v==="+"?"plus":v==="-"?"minus":v);
+}
+function pressSci(v){
+playPressSound();
+if(v==='π') {expr+=Math.PI.toFixed(5);speakAI("Pi");}
+else if(v==='e') {expr+=Math.E.toFixed(5);speakAI("Euler e");}
+else if(v==='x²') {expr+="^2";speakAI("Squared");}
+else if(v==='1/x') {expr="1/("+expr+")";speakAI("One over");}
+else if(v==='±') {expr="-("+expr+")";speakAI("Negative");}
+else if(v==='√(') {expr+="√(";speakAI("Square root");}
+else {expr+=v;speakAI(v);}
+updateDisplay();
+}
+function pressClear(){playSound(300);expr="";lastAnswer=0;updateDisplay();speakAI("Cleared!");}
+function pressBack(){playSound(400);expr=expr.slice(0,-1);updateDisplay();speakAI("Deleted one!");}
+function factorial(n){if(n<0) return NaN;if(n===0) return 1;let r=1;for(let i=1;i<=n;i++) r*=i;return r;}
+function safeEval(e){
+let s=e.replace(/π/g,Math.PI).replace(/e/g,Math.E);
+s=s.replace(/√\(/g,"Math.sqrt(").replace(/sin\(/g,"Math.sin(").replace(/cos\(/g,"Math.cos(").replace(/tan\(/g,"Math.tan(").replace(/log\(/g,"Math.log10(").replace(/ln\(/g,"Math.log(").replace(/\^/g,"**");
+s=s.replace(/(\d+)!/g,(m,n)=>factorial(parseInt(n)));
+// Degrees to radians for sin cos tan
+s=s.replace(/Math\.sin\(([^)]+)\)/g,(m,a)=>`Math.sin((${a})*Math.PI/180)`);
+s=s.replace(/Math\.cos\(([^)]+)\)/g,(m,a)=>`Math.cos((${a})*Math.PI/180)`);
+s=s.replace(/Math\.tan\(([^)]+)\)/g,(m,a)=>`Math.tan((${a})*Math.PI/180)`);
+return Function("return "+s)();
+}
+async function pressEqual(){
+playSound(1200);playCalcMusicNote();
+try{
+let result=safeEval(expr);
+if(isNaN(result)||!isFinite(result)) throw new Error("Error");
+lastAnswer=Math.round(result*1000000)/1000000;
+document.getElementById('historyMini').innerText="History: "+expr+" = "+lastAnswer;
+updateDisplay();
+speakAI("Ang sagot ay "+lastAnswer+". Merry Christmas!");
+toast("🎉 Sagot: "+lastAnswer+" - Sinasalita ni AI!");
+launchFireworks();
+// Auto try save if password tama
+if(await checkPass()){
+vault.saved.push({text:expr+" = "+lastAnswer,time:new Date().toISOString()});
+saveVaultState(vault);renderVault();
+toast("✅ Tama password! Na-save sa Saved History permanently!");
+}else{
+toast("⚠️ Sagot na-compute pero hindi na-save kasi mali password. Tama password lang masasave.");
+}
+expr=String(lastAnswer);
+}catch(e){speakAI("Error! Mali yung equation mo!");toast("❌ Error! Check mo equation mo!");document.getElementById('display').innerText="ERROR";}
+}
+function speakAnswer(){speakAI("Ang sagot ay "+lastAnswer);}
+function copyAnswer(){navigator.clipboard.writeText(String(lastAnswer)).then(()=>{toast("📋 Copied Answer: "+lastAnswer);speakAI("Copied answer "+lastAnswer);});}
+
+// VAULT
+function loadVault(){try{return JSON.parse(localStorage.getItem('calc_vault')||'{"saved":[],"deleted":[]}')}catch(e){return {saved:[],deleted:[]}}}
+function saveVaultState(s){localStorage.setItem('calc_vault',JSON.stringify(s));localStorage.setItem('calc_backup',JSON.stringify(s));}
+let vault=loadVault();
+function renderVault(){
+let s=document.getElementById('savedList');s.innerHTML='';vault.saved.forEach(it=>{s.innerHTML+=`<div style="background:#002200;padding:6px;border-radius:8px;margin:4px">✅ ${it.text}<br><small>${new Date(it.time).toLocaleString()} - PERMANENT</small></div>`;});if(!vault.saved.length) s.innerHTML='Walang laman pa.';
+let d=document.getElementById('deleteList');d.innerHTML='';vault.deleted.forEach(it=>{d.innerHTML+=`<div style="background:#330000;padding:6px;border-radius:8px;margin:4px">🗑️ ${it.text}<br><small>${new Date(it.time).toLocaleString()} - PERMANENT FOREVER</small></div>`;});if(!vault.deleted.length) d.innerHTML='Walang laman pa.';
+}
+async function checkPass(){let h=await hashPass(document.getElementById('adminPass').value);return h===STORED_HASH;}
+async function saveCurrent(){
+if(await checkPass()){vault.saved.push({text:(expr||"0")+" = "+lastAnswer,time:new Date().toISOString()});saveVaultState(vault);renderVault();toast("✅ Na-save sa Saved History!");speakAI("Saved!");}else{toast("❌ Mali password! Hindi masasave!");speakAI("Wrong password! Not saved!");}
+}
+async function requestDeleteLast(){
+if(!vault.saved.length){toast("Walang i-delete!");return;}
+if(!(await checkPass())){toast("❌ Mali password! Hindi made-delete!");speakAI("Wrong password!");return;}
+let it=vault.saved.pop();vault.deleted.push({text:it.text,time:new Date().toISOString()});saveVaultState(vault);renderVault();toast("🗑️ Napunta sa Delete History PERMANENTLY!");speakAI("Deleted! Moved to Delete History permanently!");
+}
+async function requestRetrieveLast(){
+if(!vault.deleted.length){toast("Walang i-retrieve!");return;}
+if(!(await checkPass())){toast("❌ Mali password!");return;}
+let it=vault.deleted.pop();vault.saved.push({text:it.text,time:new Date().toISOString()});saveVaultState(vault);renderVault();toast("🔁 Na-retrieve!");
+}
+renderVault();
+setInterval(()=>{saveVaultState(vault);},5000);
+
+// Keyboard support
+document.addEventListener('keydown',e=>{if(/^[0-9+\-*/.%()]$/.test(e.key)) pressNum(e.key);if(e.key==='Enter') pressEqual();if(e.key==='Backspace') pressBack();if(e.key==='Escape') pressClear();});
+
+// Emoji trail + fireworks canvas
+let emojis=['🎄','🎅','❄️','⭐','🎁','🔔','🦌','⛄','✨','🧮'];let last=0;
+document.addEventListener('mousemove',e=>{let n=Date.now();if(n-last<90) return;last=n;let el=document.createElement('div');el.className='emojiTrail';el.innerText=emojis[Math.floor(Math.random()*emojis.length)];el.style.left=e.clientX+'px';el.style.top=e.clientY+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),800);});
+let canvas=document.getElementById('fireworksCanvas');let ctx=canvas.getContext('2d');canvas.width=innerWidth;canvas.height=innerHeight;
+</script>
+</body></html>
